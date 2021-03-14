@@ -1,1 +1,1 @@
-https://gist.github.com/BSAA7567/4ebe8f3e097f1152564b6cec1f33fd3c#file-channelbot1-1-md
+https://gist.github.com/CT-1326/4ebe8f3e097f1152564b6cec1f33fd3c#file-channelbot1-1-md
