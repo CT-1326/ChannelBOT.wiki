@@ -1,0 +1,1 @@
+https://gist.github.com/CT-1326/63bef6c4b6e53074d4f9e9a21932d0e1#file-channelbot1-1-fix-md
