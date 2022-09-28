@@ -44,4 +44,45 @@ ChannelBot Ver2.0
 
 또한, 해당 API 요청은 한 시간 단위로 하여 실시간인 내용으로 안내가 될 수 있게 끔 트리거
 #### 3. 아이템 카드 뷰 블록으로 데이터 출력
+        const mainWeather = await admin
+            .database()
+            .ref('School_Weather/')
+            .child('main')
+            .once('value')
+            .then(snapshot => {
+                return snapshot.val();
+            })
+            .catch(err => {
+                console.error(err);
+            });
+        // console.log(mainWeather);
+        const statWeather = await admin
+            .database()
+            .ref('School_Weather/')
+            .child('weather')
+            .once('value')
+            .then(snapshot => {
+                return snapshot.val();
+            })
+            .catch(err => {
+                console.error(err);
+            });
+        // console.log(statWeather);       
+        description.push(
+            parseFloat(mainWeather.temp) - 273.15,
+            parseFloat(mainWeather.feels) - 273.15,
+            parseFloat(mainWeather.temp_max) - 273.15,
+            parseFloat(mainWeather.temp_min) - 273.15
+        );
+        title.forEach((value, index) => {
+            itemList.push({
+                "title": value,
+                "description": parseInt(description[index]) + '도'
+            });
+        });
+DB 처리 된 날씨 상태, 온도 값을 각각 분류하여 아이템 카드 뷰 본문 내용으로 작성하는데
+
+해당 API 온도 값 기본 단위가 `Kelvin` 임으로 섭씨 값으로 변환하여 작성처리
+
 ### 학교 Wi-Fi 연결 안내
+#### 1. 
