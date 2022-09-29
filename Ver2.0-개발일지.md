@@ -116,6 +116,7 @@ DB 처리 된 날씨 상태, 온도 값을 각각 분류하여 아이템 카드 
 피드백 내용 중 하나로 시설관재과 번호를 추가해달라고 번호가 적힌채로 요청이 들어와
 
 크롤링 이후에 해당 데이터를 임의로 추가해 DB 처리에 활용
+
 ### 뒤로가기 생성
     const quickReplies = [
         {
@@ -133,7 +134,8 @@ DB 처리 된 날씨 상태, 온도 값을 각각 분류하여 아이템 카드 
                     quickReplies: quickReplies
                 }
             };
-Depth 가 한층 더 들어가는 서비스들은 뒤로가기 내용인 바로가기 버튼을 추가해 사용자의 접근성을 강화
+`Depth`가 한층 더 들어가는 서비스들은 뒤로가기 내용인 바로가기 버튼을 추가해 사용자의 접근성을 강화
+
 ### 셔틀 버스 안내
                         carousel: {
                             type: "itemCard",
@@ -203,6 +205,7 @@ Depth 가 한층 더 들어가는 서비스들은 뒤로가기 내용인 바로�
 가로형 케로셀 구조의 아이템 카드 뷰 출력으로 응답 블록을 새로 작성
 
 물론 새로운 응답 모델 작성을 위해 DB 데이터 파싱처리와 구조 또한 모델에 맞춰 변경
+
 ### 오늘의 학식 안내
                 case "면 종류 메뉴를 알려줘":
                     menu = noodel.split('\n');
@@ -271,3 +274,80 @@ Depth 가 한층 더 들어가는 서비스들은 뒤로가기 내용인 바로�
 한번에 모든 메뉴가 출력될 수 있게 끔 응답 횟수를 학식 종류 개수에 맞춰 DB 데이터를 객체 처리 및 배열에 저장하여 해당 출력이 가능 하게 끔 구현
 
 ## 인수인계, 자동화 도입
+### 환경변수 설정
+                "blockId": functions
+                    .config()
+                    .service_key
+                    .cafe,
+Firebase의 config를 이용해 은닉이 필요한 값은 환경변수로 등록 및 호출방식으로 사용
+
+        "config": "firebase functions:config:get > .runtimeconfig.json",
+또한, packge.json 파일에 `config`라는 명령어로 서버에 등록된 환경변수 값들을 json 포맷으로 프로젝트에 상시 호출
+
+### 크롤링 요청에 어드민 key 값 대조
+        if (req.body.admin === functions.config().api_key.admin) {
+            . . .
+        } else {
+            console.error('No have key');
+            res.sendStatus(400);
+        }
+크롤링 요청에 있어 body 값에 지정한 어드민 key 값이 있을 경우에만 크롤링이 수행될 수 있게끔 보안과 제한성을 설계
+
+### eslint, mocha 패치
+    "rules": {
+        "semi": "error", // 세미콜론 없으면 에러
+        "no-unused-vars": "error", // 변수 선언 후 안쓰면 에러
+        "default-case": "error", // switch/case 문에 default 없으면 에러
+        "default-case-last": "error", // default 문이 마지막으로 없으면 에러
+        "id-length": "error", // 변수 작명이 2글자 미만이면 에러
+        "max-depth": [
+            // 로직 깊이를 4개 이상으로 하면 에러
+            "error", {
+                "max": 4
+            }
+        ],
+        "max-nested-callbacks": [
+            // 콜백 함수 깊이를 4개 이상으로 하면 에러
+            "error",
+            4
+        ],
+        "spaced-comment": ["error", "always"] // 주석처리 시작부분에 공백이 없으면 에러
+    }
+eslint를 패치 후 커스텀 룰을 도입
+
+        "test_crawling": "mocha test/crawling/*.js -t 10000",
+        "test": "mocha test/crawling/bus_spec.js -t 10000",
+또한, mocha를 추가로 도입해 각 스크립트 단위에 맞춰 테스트 코드를 작성하고 
+
+packge.json에 관련 명령어들을 등록해 Firebase emulators를 통해 로컬 환경상에서 원활한 테스트 환경을 진행
+
+### 개발/배포 모드 구분
+`process.env.NODE_ENV = ( process.env.NODE_ENV && ( process.env.NODE_ENV ).trim().toLowerCase() == 'production' ) ? 'production' : 'development';`
+
+                    if (process.env.NODE_ENV === 'development') {
+                        const result = . . .;
+                        res
+                            .status(201)
+                            .send(result);
+                    } else {
+                        res.sendStatus(201);
+                    }
+mocha 테스트 코드 수행 시 결과 값을 받아야 하기에
+
+개발/배포 모드를 구분해 개발 시엔 결과 값을 함께 받고, 배포 시엔 성공/실패 관련 상태 코드만 받을 수 있게 끔 설계
+
+### CI/CD 구축
+    - name: Install npm packages
+      run: |
+        cd functions
+        npm install
+    # Deploying the functions to firebase
+    - name:  Deploy to Firebase
+      uses: w9jds/firebase-action@master
+      with:
+          args: deploy --only functions
+      env:
+          FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
+저장소에 commit 시 Firebase에 자동으로 배포될 수 있게 끔 자동화 설정
+
+해당 설정에는 저장소 설정에 `FIREBASE_TOKEN` 값이 필요
