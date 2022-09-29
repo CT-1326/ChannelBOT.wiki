@@ -134,7 +134,107 @@ DB 처리 된 날씨 상태, 온도 값을 각각 분류하여 아이템 카드 
                 }
             };
 Depth 가 한층 더 들어가는 서비스들은 뒤로가기 내용인 바로가기 버튼을 추가해 사용자의 접근성을 강화
+### 셔틀 버스 안내
+                        carousel: {
+                            type: "itemCard",
+                            items: [
+                                {
+                                    "head": {
+                                        "title": `${inBus.title}`
+                                    },
+                                    "itemList": [
+                                        {
+                                            /* 시간대와 시간 간격을 제목, 본문으로 나누어 출력 */
+                                            "title": `${inBus
+                                                .start
+                                                .substr(0, 3)
+                                                .replace(':', '')
+                                                .trim()}`,
+                                            "description": `${inBus
+                                                .start
+                                                .substr(5)
+                                                .trim()}`
+                                        }, {
+                                            "title": `${inBus
+                                                .end
+                                                .substr(0, 3)
+                                                .replace(':', '')
+                                                .trim()}`,
+                                            "description": `${inBus
+                                                .end
+                                                .substr(5)
+                                                .trim()}`
+                                        }
+                                    ],
+                                    "title": "해당 안내 내용은 학교 홈페이지의 내용을 기반으로 작성되었습니다."
+                                }, {
+                                    "head": {
+                                        "title": `${outBus.title}`
+                                    },
+                                    "itemList": [
+                                        {
+                                            "title": `${outBus
+                                                .start
+                                                .substr(0, 3)
+                                                .replace(':', '')
+                                                .trim()}`,
+                                            "description": `${outBus
+                                                .start
+                                                .substr(4)
+                                                .trim()}`
+                                        }, {
+                                            "title": `${outBus
+                                                .end
+                                                .substr(0, 3)
+                                                .replace(':', '')
+                                                .trim()}`,
+                                            "description": `${outBus
+                                                .end
+                                                .substr(4)
+                                                .trim()}`
+                                        }
+                                    ],
+                                    "title": "해당 안내 내용은 학교 홈페이지의 내용을 기반으로 작성되었습니다."
+                                }
+                            ]
+                        }
+해당 서비스 안내 내용을 좀 더 가독성 있는 모습으로 바꾸고자
+
+가로형 케로셀 구조의 아이템 카드 뷰 출력으로 응답 블록을 새로 작성
+
+물론 새로운 응답 모델 작성을 위해 DB 데이터 파싱처리와 구조 또한 모델에 맞춰 변경
 ### 오늘의 학식 안내
+                case "면 종류 메뉴를 알려줘":
+                    menu = noodel.split('\n');
+                    menu.forEach((value, index) => {
+                        // console.log(value, index);
+                        itemList.push({
+                            "title": index + 1,
+                            "description": value
+                        });
+                    });
+
+                    responseBody = {
+                        version: "2.0",
+                        template: {
+                            outputs: [
+                                {
+                                    itemCard: {
+                                        "head": {
+                                            "title": "🍜 면 종류"
+                                        },
+                                        "itemList": itemList
+                                    }
+                                }
+                            ],
+                            quickReplies: quickReplies
+                        }
+                    };
+                    break;
+셔틀 버스 안내 서비스와 마찬가지로 가독성 있는 모습으로 바꾸고자
+
+아이템 카드 뷰 블록으로 새로 작성
+
                 case "모든 메뉴를 알려줘":
                     menu = [noodel, rice, fried];
                     menuTitle = ['🍜 면 종류', '🍛 밥 종류', '🍤 튀김 종류'];
@@ -166,6 +266,8 @@ Depth 가 한층 더 들어가는 서비스들은 뒤로가기 내용인 바로�
                         }
                     };
                     break;
-피드백 내용 중 하나로 학식 종류와 상관없이 전체적으로 메뉴 출력이 있으면 좋겠다는 요청이 들어와
+또한, 피드백 내용 중 하나로 학식 종류와 상관없이 전체적으로 메뉴 출력이 있으면 좋겠다는 요청이 들어와
 
 한번에 모든 메뉴가 출력될 수 있게 끔 응답 횟수를 학식 종류 개수에 맞춰 DB 데이터를 객체 처리 및 배열에 저장하여 해당 출력이 가능 하게 끔 구현
+
+## 인수인계, 자동화 도입
