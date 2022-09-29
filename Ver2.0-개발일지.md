@@ -85,4 +85,87 @@ DB 처리 된 날씨 상태, 온도 값을 각각 분류하여 아이템 카드 
 해당 API 온도 값 기본 단위가 `Kelvin` 임으로 섭씨 값으로 변환하여 작성처리
 
 ### 학교 Wi-Fi 연결 안내
-#### 1. 
+#### 1. OS별 안내 이미지 출력
+        switch (userRequest) {
+            case "안드로이드야":
+                responseBody = {
+                    version: "2.0",
+                    template: {
+                        outputs: [
+                            {
+                                simpleImage: { 
+                                    "imageUrl": "https://firebasestorage.googleapis.com/v0/b/channelbot-d349b.appspot.com/o/10." +
+                                        "241.0.2_wifi4.php%20(1).png?alt=media&token=ef46a504-c13f-44ff-b694-a8dc09a666" +
+                                        "56",
+                                    "altText": "안드로이드일 때 연결 가이드"
+                                }
+                            }
+                        ],
+                        quickReplies: quickReplies
+                    }
+                };
+                break;
+학교 Wi-Fi 연결 안내 이미지가 특정 페이지에 존재하지 않는 관계로
+
+직접 OS별 이미지들을 다운받아 Firebase의 storage에 저장 후 해당 이미지 경로를 이용해 이미지 뷰 블록으로 출력
+
+## 개선한 기능
+### 학교 번호 안내 서비스
+                const addData = '시설관재과: 031 467 8257\n[각종 교내 시설 관리 관련 문의]\n\n#'; // 피드백 받은 추가 내용 작성
+                result = result.replace('#', addData);
+피드백 내용 중 하나로 시설관재과 번호를 추가해달라고 번호가 적힌채로 요청이 들어와
+
+크롤링 이후에 해당 데이터를 임의로 추가해 DB 처리에 활용
+### 뒤로가기 생성
+    const quickReplies = [
+        {
+            "messageText": "뒤로 돌아갈래",
+            "action": "block",
+            "blockId": functions
+                .config()
+                .service_key
+                .cafe_hub,
+            "label": "↩ 뒤로가기"
+        }
+    ];
+            responseBody = {
+                . . .
+                    quickReplies: quickReplies
+                }
+            };
+Depth 가 한층 더 들어가는 서비스들은 뒤로가기 내용인 바로가기 버튼을 추가해 사용자의 접근성을 강화
+### 오늘의 학식 안내
+                case "모든 메뉴를 알려줘":
+                    menu = [noodel, rice, fried];
+                    menuTitle = ['🍜 면 종류', '🍛 밥 종류', '🍤 튀김 종류'];
+                    for (let index = 0; index < menu.length; index++) {
+                        let items = [];
+                        const element = menu[index].split('\n');
+                        element.forEach((value, index) => {
+                            // console.log(value, index);
+                            items.push({
+                                "title": index + 1,
+                                "description": value
+                            });
+                        });
+                        itemList.push({
+                            itemCard: {
+                                head: {
+                                    "title": menuTitle[index]
+                                },
+                                itemList: items
+                            }
+                        });
+                    }
+                    // console.log(itemList);
+                    responseBody = {
+                        version: "2.0",
+                        template: {
+                            outputs: itemList,
+                            quickReplies: quickReplies
+                        }
+                    };
+                    break;
+피드백 내용 중 하나로 학식 종류와 상관없이 전체적으로 메뉴 출력이 있으면 좋겠다는 요청이 들어와
+
+한번에 모든 메뉴가 출력될 수 있게 끔 응답 횟수를 학식 종류 개수에 맞춰 DB 데이터를 객체 처리 및 배열에 저장하여 해당 출력이 가능 하게 끔 구현
