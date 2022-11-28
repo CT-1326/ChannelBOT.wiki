@@ -337,17 +337,5 @@ mocha 테스트 코드 수행 시 결과 값을 받아야 하기에
 개발/배포 모드를 구분해 개발 시엔 결과 값을 함께 받고, 배포 시엔 성공/실패 관련 상태 코드만 받을 수 있게 끔 설계
 
 ### CI/CD 구축
-    - name: Install npm packages
-      run: |
-        cd functions
-        npm install
-    # Deploying the functions to firebase
-    - name:  Deploy to Firebase
-      uses: w9jds/firebase-action@master
-      with:
-          args: deploy --only functions
-      env:
-          FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
-저장소에 commit 시 Firebase에 자동으로 배포될 수 있게 끔 자동화 설정
-
-해당 설정에는 저장소 설정에 `FIREBASE_TOKEN` 값이 필요
+* [Main branch의 commit 단위로만 연동한 Firebase에 자동 배포되게 끔 작성](https://github.com/CT-1326/ChannelBOT/blob/master/.github/workflows/main.yml) 
+* 또한, 해당 workflow 수행에는 저장소 설정에 `FIREBASE_TOKEN` 값 명시가 필요
