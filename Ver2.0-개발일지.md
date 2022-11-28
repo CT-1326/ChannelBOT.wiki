@@ -294,6 +294,8 @@ Firebase의 config를 이용해 은닉이 필요한 값은 환경변수로 등�
 크롤링 요청에 있어 body 값에 지정한 어드민 key 값이 있을 경우에만 크롤링이 수행될 수 있게끔 보안과 제한성을 설계
 
 ### eslint, mocha 패치
+> npm install eslint mocha chai supertest --save-dev
+
     "rules": {
         "semi": "error", // 세미콜론 없으면 에러
         "no-unused-vars": "error", // 변수 선언 후 안쓰면 에러
@@ -317,9 +319,7 @@ eslint를 패치 후 커스텀 룰을 도입
 
         "test_crawling": "mocha test/crawling/*.js -t 10000",
         "test": "mocha test/crawling/bus_spec.js -t 10000",
-또한, mocha를 추가로 도입해 각 스크립트 단위에 맞춰 테스트 코드를 작성하고 
-
-packge.json에 관련 명령어들을 등록해 Firebase emulators를 통해 로컬 환경상에서 원활한 테스트 환경을 진행
+또한, BDD 스타일의 API 테스트 환경을 주도하고자 `chai`와 `supertest`를 사용해 Firebase emulators를 통한 로컬 환경 테스트 진행
 
 ### 개발/배포 모드 구분
 `process.env.NODE_ENV = ( process.env.NODE_ENV && ( process.env.NODE_ENV ).trim().toLowerCase() == 'production' ) ? 'production' : 'development';`
